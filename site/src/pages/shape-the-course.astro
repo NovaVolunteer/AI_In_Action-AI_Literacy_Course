@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+const roles = ['Industry', 'Alumni', 'Parent', 'Student', 'Faculty'];
+---
+<Base title="Shape the course" description="Suggest a topic for AI in Action and vote on what others think should be taught.">
+  <section class="lead"><div class="wrap band stack">
+    <h1>Aren’t we always saying we should bring industry best practice into the classroom?</h1>
+    <p class="lede">Well, now you can. No steering committee. No three-year curriculum review. No strategic plan in a very nice binder. Just tell us what belongs in the course, and vote on what everyone else thinks.</p>
+  </div></section>
+  <div class="wrap band board">
+    <section aria-labelledby="tb">
+      <p class="sample">Preview: these topics and votes are samples, and nothing you enter is saved or sent.</p>
+      <div class="bar"><h2 id="tb">Topic board</h2>
+        <label for="role">Suggested by <select id="role"><option value="">Everyone</option>{roles.map((r) => <option>{r}</option>)}</select></label>
+      </div>
+      <ol class="rows" id="list"></ol>
+      <p id="none" hidden>No topics from this group yet.</p>
+    </section>
+    <section aria-labelledby="sg" class="suggest">
+      <h2 id="sg">Suggest a topic</h2>
+      <form id="form">
+        <label for="topic">Topic</label><input id="topic" required minlength="4" maxlength="80" autocomplete="off" />
+        <label for="why">Why should students learn it?</label><textarea id="why" required minlength="10" maxlength="300" rows="4"></textarea>
+        <label for="who">I’m here as</label><select id="who">{roles.map((r) => <option>{r}</option>)}</select>
+        <button class="btn">Submit topic</button>
+      </form>
+      <div id="review" tabindex="-1" hidden>
+        <h3>Preview the reviewer’s answer</h3>
+        <p>The live site will have an AI reviewer read each topic. For now, choose an outcome to see what the visitor would be told.</p>
+        <div class="opts">
+          <button type="button" data-o="post">Related</button><button type="button" data-o="table">Not clearly related</button><button type="button" data-o="dupe">Duplicate</button><button type="button" data-o="unclear">Unclear</button><button type="button" data-o="block">Hateful or abusive</button>
+        </div>
+      </div>
+      <p id="msg" role="status"></p>
+      <h3>How topics are reviewed</h3>
+      <p class="small">An AI reviewer checks each suggestion for respectful language and a connection to AI literacy. Anything it can’t place goes to the instructor, who makes the call. Hateful or abusive content is never posted.</p>
+    </section>
+  </div>
+</Base>
+<style>
+  .board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px 64px; }
+  .sample { background: var(--soft); padding: 10px 14px; font-size: 15px; margin-bottom: 28px; max-width: none; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .rows { margin-top: 16px; }
+  .rows :global(li) { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding-block: 18px; border-bottom: 1px solid var(--ink); }
+  .rows :global(.votes) { display: grid; justify-items: center; gap: 2px; align-content: start; }
+  .rows :global(.votes button) { width: 48px; height: 44px; border: 2px solid var(--ink); background: var(--paper); cursor: pointer; font: 700 18px/1 Arial, sans-serif; color: var(--ink); }
+  .rows :global(.votes button[aria-pressed='true']) { background: var(--mark); color: var(--on-mark); }
+  .rows :global(.votes b) { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .rows :global(h3) { overflow-wrap: anywhere; } .rows :global(li p) { margin-top: 6px; overflow-wrap: anywhere; } .rows :global(.meta) { font-size: 15px; color: var(--mute); }
+  .suggest { border-top: 14px solid var(--mark); padding-top: 20px; align-self: start; } .suggest h2 { font-size: 26px; } .suggest h3 { margin-top: 28px; }
+  form label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  input, textarea, select { font: inherit; font-size: 16px; color: inherit; background: var(--paper); border: 2px solid var(--ink); border-radius: 0; padding: 10px; min-height: 46px; }
+  form input, form textarea, form select { width: 100%; display: block; } form .btn { margin-top: 20px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .opts button { font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; min-height: 44px; padding: 8px 14px; background: var(--paper); border: 2px solid var(--ink); color: var(--ink); cursor: pointer; } .opts button:hover { background: var(--mark); color: var(--on-mark); }
+  #msg:not(:empty) { margin-top: 18px; padding: 14px; background: var(--mark); color: var(--on-mark); font-weight: 600; } #review p, .small { font-size: 15px; margin-top: 8px; }
+  @media (max-width: 820px) { .board { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  type Topic = { t: string; why: string; who: string; n: number; v: number; status: string };
+  const topics: Topic[] = [
+    { t: 'Checking AI-written work before it goes to a client', why: 'New hires need a review habit, not just a prompting habit.', who: 'Industry', n: 42, v: 0, status: 'Under review' },
+    { t: 'What happens to company data in AI tools', why: 'People paste in things they shouldn’t. Teach where the data goes.', who: 'Industry', n: 35, v: 0, status: 'Under review' },
+    { t: 'AI in hiring', why: 'Students will be screened by these systems. They should know how they work.', who: 'Alumni', n: 28, v: 0, status: 'New' },
+    { t: 'Using AI to study without falling behind', why: 'I want to know my student is still learning to think.', who: 'Parent', n: 19, v: 0, status: 'Already in Week 10' },
+    { t: 'The energy cost of AI', why: 'It rarely comes up when we talk about using these tools.', who: 'Student', n: 14, v: 0, status: 'New' },
+  ];
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const el = (tag: string, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+  const role = $<HTMLSelectElement>('role');
+  function draw() {
+    const shown = topics.filter((x) => !role.value || x.who === role.value).sort((a, b) => b.n + b.v - a.n - a.v);
+    $('none').hidden = shown.length > 0;
+    $('list').replaceChildren(...shown.map((x) => {
+      const li = el('li'), votes = el('div', '', 'votes'), body = el('div');
+      const btn = (d: number, sign: string, name: string) => {
+        const b = el('button', sign) as HTMLButtonElement;
+        b.type = 'button'; b.ariaLabel = `${name}: ${x.t}`; b.setAttribute('aria-pressed', String(x.v === d));
+        b.onclick = () => { x.v = x.v === d ? 0 : d; draw(); ([...document.querySelectorAll('#list button')] as HTMLElement[]).find((e) => e.ariaLabel === b.ariaLabel)?.focus(); };
+        return b;
+      };
+      votes.append(btn(1, '▲', 'Upvote'), el('b', String(x.n + x.v)), btn(-1, '▼', 'Downvote'));
+      body.append(el('h3', x.t), el('p', x.why), el('p', `${x.who} · ${x.status}`, 'meta'));
+      li.append(votes, body);
+      return li;
+    }));
+  }
+  role.onchange = draw;
+  const form = $<HTMLFormElement>('form'), msg = $('msg'), review = $('review');
+  form.onsubmit = (e) => { e.preventDefault(); msg.textContent = ''; review.hidden = false; review.focus(); };
+  const said: Record<string, string> = {
+    post: 'Your topic is live.',
+    table: 'Thanks. Your topic is being reviewed.',
+    dupe: 'Someone beat you to it. Add your vote to the existing topic.',
+    unclear: 'We’re not sure what you mean yet. Could you say a little more about what students would learn?',
+    block: 'This doesn’t meet our guidelines, so it won’t be posted.',
+  };
+  review.querySelectorAll<HTMLButtonElement>('[data-o]').forEach((b) => (b.onclick = () => {
+    const o = b.dataset.o!;
+    msg.textContent = said[o];
+    if (o === 'unclear') return;
+    if (o === 'post') { topics.push({ t: $<HTMLInputElement>('topic').value.trim(), why: $<HTMLTextAreaElement>('why').value.trim(), who: $<HTMLSelectElement>('who').value, n: 0, v: 0, status: 'New' }); role.value = ''; draw(); }
+    review.hidden = true; form.reset();
+  }));
+  draw();
+</script>

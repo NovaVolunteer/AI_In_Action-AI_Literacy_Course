@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+const sections = [
+  ['Weeks 1–6', 'Understand', 'Where generative AI came from and how language models work, from tokens to agents.'],
+  ['Weeks 7–12', 'Apply', 'Working methods: agents, reusable skills, better prompting, and learning without outsourcing your thinking.'],
+  ['Weeks 13–15', 'Create', 'Design, test, and present an original generative AI tool, judged by classmates.'],
+];
+const grads = [
+  ['Explain it', 'Say in plain language what a language model is doing, and why a confident answer can be wrong.'],
+  ['Use it well', 'Pick the right approach for a task, from a simple prompt to an agent, and verify the result.'],
+  ['Question it', 'Ask whose data is involved, who could be harmed, and who is accountable.'],
+  ['Build with it', 'Take an AI tool from idea to tested first version.'],
+];
+---
+<Base title="AI in Action" description="A one-credit course open to students with no AI or programming experience. See what is taught each week and suggest what should come next.">
+  <section class="hero lead"><div class="wrap band">
+    <div class="stack">
+      <h1>AI literacy for every student, not just the technical ones</h1>
+      <p class="lede">AI in Action is a one-credit course on how generative AI works, how to use it well, and when not to. No programming or AI experience required.</p>
+      <p class="acts"><a class="btn" href="/teach">See what we teach</a> <a class="btn plain" href="/shape-the-course">Suggest a topic</a></p>
+    </div>
+    <figure id="demo">
+      <p class="sentence">The capital of Virginia is <mark id="pick">Richmond</mark></p>
+      <div id="bars"></div>
+      <label for="temp">Temperature: <output id="tval" for="temp">0.7</output></label>
+      <input id="temp" type="range" min="0.2" max="2" step="0.1" value="0.7" />
+      <button class="btn" id="roll" type="button">Pick the next word</button>
+      <figcaption>A language model predicts one token at a time. Raise the temperature and less likely words get a chance. Probabilities are illustrative.</figcaption>
+    </figure>
+  </div></section>
+
+  <section class="wrap band">
+    <h2>What students leave able to do</h2>
+    <ul class="rows four">{grads.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ul>
+  </section>
+
+  <section class="soft"><div class="wrap band">
+    <h2>Fifteen weeks, three moves</h2>
+    <ol class="moves">{sections.map(([w, t, d]) => <li><p class="mute">{w}</p><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    <p style="margin-top:32px"><a href="/teach">Browse all 15 weeks</a></p>
+  </div></section>
+
+  <section class="accent"><div class="wrap band stack">
+    <h2>Work in industry? Tell us what we’re missing.</h2>
+    <p class="lede">You see how AI is used on the job before it reaches a syllabus. Suggest a topic, or vote on what others have suggested.</p>
+    <p><a class="btn" href="/shape-the-course">Shape the course</a></p>
+  </div></section>
+</Base>
+<style>
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 72px; align-items: center; }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  figure { margin: 0; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); padding: clamp(18px, 2.6vw, 32px); }
+  .sentence { font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; line-height: 1.3; margin-bottom: 20px; min-height: 2.6em; }
+  mark { background: var(--mark); color: var(--on-mark); padding: 0 6px; }
+  #bars { margin-bottom: 20px; }
+  figure :global(.bar) { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) 3em; gap: 10px; align-items: center; padding: 5px 0; font-size: 16px; }
+  figure :global(.bar span:last-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  figure :global(.bar b) { height: 18px; background: var(--soft); display: block; }
+  figure :global(.bar i) { height: 18px; background: var(--ink); display: block; }
+  figure :global(.bar.on i) { background: var(--mark); box-shadow: inset 0 0 0 2px var(--ink); }
+  label { font-weight: 600; font-size: 16px; }
+  input[type='range'] { display: block; width: 100%; height: 44px; accent-color: var(--ink); }
+  figcaption { font-size: 14px; color: var(--mute); margin-top: 16px; }
+  .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0 32px; }
+  .four > li { border: 0; padding-block: 22px; }
+  .four h3, .moves h3 { margin-bottom: 8px; }
+  .moves { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: 6fr 6fr 3fr; gap: 24px; }
+  .moves li { border-top: 14px solid var(--ink); padding-top: 14px; }
+  .moves li:last-child { border-color: var(--mark); }
+  .moves h3 { font-size: 26px; }
+  @media (max-width: 820px) { .hero .wrap, .moves { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  const words: [string, number][] = [['Richmond', 5], ['the', 3.1], ['located', 2.5], ['Norfolk', 1.9], ['Williamsburg', 1.6]];
+  const $ = (id: string) => document.getElementById(id)!;
+  const temp = $('temp') as HTMLInputElement;
+  let on = 'Richmond';
+  function probs() {
+    const e = words.map(([, s]) => Math.exp(s / Number(temp.value)));
+    const sum = e.reduce((a, b) => a + b, 0);
+    return e.map((x) => x / sum);
+  }
+  const rows = words.map(([w]) => {
+    const r = document.createElement('div');
+    r.className = 'bar';
+    r.innerHTML = `<span>${w}</span><b><i></i></b><span></span>`;
+    $('bars').append(r);
+    return r;
+  });
+  function draw() {
+    $('tval').textContent = Number(temp.value).toFixed(1);
+    $('pick').textContent = on;
+    probs().forEach((p, i) => {
+      rows[i].classList.toggle('on', words[i][0] === on);
+      rows[i].querySelector('i')!.style.width = `${p * 100}%`;
+      rows[i].lastElementChild!.textContent = p > 0 && p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`;
+    });
+  }
+  temp.addEventListener('input', draw);
+  $('roll').addEventListener('click', () => {
+    let r = Math.random();
+    const i = probs().findIndex((p) => (r -= p) < 0);
+    on = words[i < 0 ? 0 : i][0];
+    draw();
+  });
+  draw();
+</script>

@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+const qs = [
+  'Is this permitted and transparent?',
+  'Whose information, work, or rights are involved?',
+  'What evidence supports the answer, and what could be wrong?',
+  'Who may benefit or be harmed, including people whose perspectives are missing?',
+  'Who is accountable, and what meaningful human oversight is needed?',
+];
+const rules = [
+  ['Protect people’s data', 'Students work with synthetic, public, instructor-supplied, or authorized content. Protected student information, credentials, private messages, and confidential research stay out of AI tools.'],
+  ['Be honest about it', 'No invented sources, quotations, data, or test results. Substantive AI help is disclosed.'],
+  ['Stay responsible', 'Using AI doesn’t hand responsibility to the system. Students answer for the accuracy and effects of their work.'],
+  ['Check the rules elsewhere', 'Permission to use AI here isn’t permission in another course. When in doubt, ask first.'],
+];
+---
+<Base title="Responsible AI" description="The five questions students ask of every AI use case, and the rules the course runs on.">
+  <section class="lead"><div class="wrap band stack">
+    <h1>Five questions for every use of AI</h1>
+    <p class="lede">Ethics isn’t a single lecture here. Students use the same framework all semester, from their first prompt to their final project.</p>
+  </div></section>
+  <section class="wrap band"><ol class="rows qs">{qs.map((q, i) => <li><span>{i + 1}</span><h2>{q}</h2></li>)}</ol></section>
+  <section class="soft"><div class="wrap band"><h2>How that works in class</h2>
+    <ul class="rules">{rules.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ul></div></section>
+</Base>
+<style>
+  .qs { margin: 0; } .qs li { display: grid; grid-template-columns: clamp(52px, 9vw, 130px) minmax(0, 1fr); align-items: center; padding-block: 24px; }
+  .qs span { font-size: clamp(44px, 6vw, 80px); font-weight: 800; font-stretch: 112%; line-height: 1; } .qs h2 { font-size: clamp(20px, 2.4vw, 30px); line-height: 1.2; }
+  .rules { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px 56px; } .rules h3 { margin-bottom: 8px; }
+</style>

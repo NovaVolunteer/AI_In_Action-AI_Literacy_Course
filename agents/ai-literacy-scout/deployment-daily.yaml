@@ -1,0 +1,31 @@
+name: ai-literacy-scout-daily
+agent: ./agent.md
+environment_id: ./environment.yaml
+async_tools: {type: enabled}
+resources:
+  - ./memory_store-knowledge.yaml
+# Spending limit per run, in US cents ("200" = $2.00). A run can finish slightly over it.
+budget: {type: limit, max_list_cost: {amount: "200", currency: USD}}
+# The daily schedule is off. After a test run looks right, uncomment the next line and apply again.
+# schedule: {type: cron, expression: "0 6 * * *", timezone: America/New_York}
+initial_events:
+  - type: user.define_outcome
+    max_iterations: 2
+    description: |
+      Write today's AI literacy brief and update the knowledge base.
+
+      Read index.md and the most recent daily briefs first, if they exist, so you don't repeat them. Then search for what is new or newly relevant. Read the best sources, update the topic files and the index, and save the brief as daily/<today's date>.md.
+
+      The brief is for a busy instructor. Give up to five items, each with what happened, why it matters for the course, which week it relates to, and a link. A quiet day with one item, or none, is a fine result; say so instead of padding.
+    # Starter rubric: adjust as you learn what makes a brief useful.
+    rubric:
+      type: text
+      content: |-
+        - A brief dated today exists in daily/ in the knowledge base.
+        - It has at most five items, or states that nothing notable was found.
+        - Every item has a working-format link to a source the agent opened, and that source's publication date.
+        - Every item says why it matters for the course and names a related week or course theme.
+        - No item repeats an earlier brief unless something has changed, and the change is stated.
+        - Claims made by vendors about their own products are identified as such.
+        - Any lasting information in the brief also appears in a topic file, with its source.
+        - index.md lists every topic file.

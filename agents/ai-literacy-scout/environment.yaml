@@ -1,0 +1,4 @@
+# Open web access, because the job is to read widely. The agent has no shell,
+# no credentials, and can write only to its own files and knowledge base.
+name: ai-literacy-scout
+config: {type: cloud, networking: {type: unrestricted}}

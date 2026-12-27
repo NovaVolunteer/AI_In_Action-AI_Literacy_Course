@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+const weeks = (await getCollection('weeks')).sort((a, b) => a.data.week - b.data.week);
+const groups = [
+  ['understand', 'Understand', 'How we got here and what is going on inside the box.'],
+  ['apply', 'Apply', 'Methods for getting dependable work out of AI, and for keeping your own brain switched on.'],
+  ['create', 'Create', 'An original AI tool, from idea to tournament.'],
+];
+---
+<Base title="What we teach" description="All 15 weeks of AI in Action: how AI works, how to use it responsibly, and how to build with it.">
+  <section class="lead"><div class="wrap band stack">
+    <h1>What we teach</h1>
+    <p class="lede">Fifteen weekly sessions of short lectures, hands-on activities, and guest speakers. Open any week for a plain-language summary. Topics are tentative and may change.</p>
+  </div></section>
+  {groups.map(([key, name, line]) => (
+    <section class="wrap band group" id={key}>
+      <div class="stack side"><h2>{name}</h2><p>{line}</p></div>
+      <ol class="rows">{weeks.filter((w) => w.data.section === key).map((w) => (
+        <li><a href={`/teach/${w.id}`}>
+          <span class="num">{w.data.week}</span>
+          <span><strong>{w.data.title}</strong><span class="sum">{w.data.summary}</span></span>
+          <span class="kind">{w.data.kind}</span>
+        </a></li>
+      ))}</ol>
+    </section>
+  ))}
+</Base>
+<style>
+  .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 24px 56px; }
+  .group + .group { padding-top: 0; }
+  .rows { margin: 0; }
+  .rows a { display: grid; grid-template-columns: 64px minmax(0, 1fr) 8.5em; gap: 16px; padding: 18px 8px 18px 0; text-decoration: none; }
+  .num { font-size: 40px; font-weight: 800; font-stretch: 112%; line-height: 1; font-variant-numeric: tabular-nums; }
+  strong { display: block; font-size: 20px; line-height: 1.25; }
+  .sum { display: block; margin-top: 4px; }
+  .kind { font-size: 15px; padding-top: 3px; }
+  @media (max-width: 820px) { .group { grid-template-columns: minmax(0, 1fr); } .rows a { grid-template-columns: 52px minmax(0, 1fr); } .kind { grid-column: 2; } .num { font-size: 32px; } }
+</style>

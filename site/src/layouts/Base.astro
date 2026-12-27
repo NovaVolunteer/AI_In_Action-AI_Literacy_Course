@@ -1,0 +1,31 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/site.css';
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [['/teach', 'What we teach'], ['/responsible-ai', 'Responsible AI'], ['/shape-the-course', 'Shape the course']];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'AI in Action' ? title : `${title} | AI in Action`}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23e57200'/><rect x='14' y='6' width='4' height='20' fill='%23232d4b'/></svg>" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top"><div class="wrap">
+      <a class="brand" href="/">AI in <span>Action</span></a>
+      <nav aria-label="Main">{nav.map(([h, t]) => <a href={h} aria-current={path.startsWith(h) ? 'page' : undefined}>{t}</a>)}</nav>
+    </div></header>
+    <main id="main"><slot /></main>
+    <footer class="dark"><div class="wrap">
+      <p>AI in Action is DS 1010, a one-credit course taught by Brian Wright at the University of Virginia School of Data Science.</p>
+      <p>This is an independent site maintained by the course instructor. It is not an official University of Virginia website, and the views expressed here do not represent the University.</p>
+    </div></footer>
+  </body>
+</html>
