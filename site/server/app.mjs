@@ -15,6 +15,14 @@ const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 
+// Names only, never values, so the result is safe to log.
+export function missingSettings(env) {
+  const missing = ['DATABASE_URL', 'SESSION_SECRET', 'ADMIN_EMAIL', 'RESEND_API_KEY', 'MAIL_FROM'].filter((name) => !env[name]?.trim());
+  if (env.SESSION_SECRET?.trim() && env.SESSION_SECRET.length < 32) missing.push('SESSION_SECRET (needs 32 or more characters)');
+  if (!env.SITE_URL && !env.URL) missing.push('SITE_URL');
+  return missing;
+}
+
 export function readSettings(env) {
   const s = {
     databaseUrl: env.DATABASE_URL,
@@ -25,8 +33,7 @@ export function readSettings(env) {
     siteUrl: (env.SITE_URL || env.URL || '').replace(/\/$/, ''),
     dailyEmailLimit: Number(env.DAILY_EMAIL_LIMIT) || 90,
   };
-  const ready = s.databaseUrl && s.secret?.length >= 32 && s.adminEmail && s.resendKey && s.mailFrom && s.siteUrl;
-  return ready ? s : null;
+  return missingSettings(env).length ? null : s;
 }
 
 export function createApp({ query, sendMail, settings }) {

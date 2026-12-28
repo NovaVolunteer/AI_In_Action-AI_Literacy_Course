@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
-import { createApp, readSettings } from '../server/app.mjs';
+import { createApp, missingSettings, readSettings } from '../server/app.mjs';
 
 const site = 'https://board.test';
 const good = { title: 'AI in hiring', why: 'Students will meet these systems.', role: 'Alumni' };
@@ -92,5 +92,11 @@ test('limits and bad input', async () => {
 });
 
 test('the board stays closed until every setting is present', () => {
-  assert.equal(readSettings({ DATABASE_URL: 'x' }), null);
+  const all = { DATABASE_URL: 'x', SESSION_SECRET: 's'.repeat(32), ADMIN_EMAIL: 'a@b.co', RESEND_API_KEY: 'x', MAIL_FROM: 'x', URL: site };
+  assert.ok(readSettings(all));
+  assert.deepEqual(missingSettings(all), []);
+  for (const name of Object.keys(all)) assert.equal(readSettings({ ...all, [name]: '' }), null);
+  assert.deepEqual(missingSettings({ ...all, MAIL_FROM: undefined }), ['MAIL_FROM']);
+  const short = missingSettings({ ...all, SESSION_SECRET: 'hunter2' }).join();
+  assert.ok(short.includes('32') && !short.includes('hunter2'));
 });
