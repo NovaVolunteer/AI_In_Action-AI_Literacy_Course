@@ -9,37 +9,39 @@ const roles = ['Industry', 'Alumni', 'Parent', 'Student', 'Faculty'];
   </div></section>
   <div class="wrap band board">
     <section aria-labelledby="tb">
-      <p class="sample">Preview: these topics and votes are samples, and nothing you enter is saved or sent.</p>
       <div class="bar"><h2 id="tb">Topic board</h2>
         <label for="role">Suggested by <select id="role"><option value="">Everyone</option>{roles.map((r) => <option>{r}</option>)}</select></label>
       </div>
-      <ol class="rows" id="list"></ol>
-      <p id="none" hidden>No topics from this group yet.</p>
+      <p id="state" role="status">Loading topics…</p>
+      <ol class="rows" id="list" hidden></ol>
     </section>
-    <section aria-labelledby="sg" class="suggest">
-      <h2 id="sg">Suggest a topic</h2>
-      <form id="form">
+    <section aria-labelledby="sg" class="suggest" id="side" hidden>
+      <form id="signin">
+        <h2>Confirm your email to take part</h2>
+        <p class="small">We’ll send you a link so each person gets one vote per topic.</p>
+        <label for="email">Email</label><input id="email" type="email" required maxlength="254" autocomplete="email" />
+        <button class="btn">Send me a link</button>
+        <p class="note" role="status"></p>
+        <p class="small">Your address is used to send the link. The topic board keeps only a scrambled code made from it, never the address itself, and never shows who suggested or voted for a topic.</p>
+      </form>
+      <form id="form" hidden>
+        <h2 id="sg">Suggest a topic</h2>
         <label for="topic">Topic</label><input id="topic" required minlength="4" maxlength="80" autocomplete="off" />
         <label for="why">Why should students learn it?</label><textarea id="why" required minlength="10" maxlength="300" rows="4"></textarea>
         <label for="who">I’m here as</label><select id="who">{roles.map((r) => <option>{r}</option>)}</select>
         <button class="btn">Submit topic</button>
+        <p class="note" role="status"></p>
       </form>
-      <div id="review" tabindex="-1" hidden>
-        <h3>Preview the reviewer’s answer</h3>
-        <p>The live site will have an AI reviewer read each topic. For now, choose an outcome to see what the visitor would be told.</p>
-        <div class="opts">
-          <button type="button" data-o="post">Related</button><button type="button" data-o="table">Not clearly related</button><button type="button" data-o="dupe">Duplicate</button><button type="button" data-o="unclear">Unclear</button><button type="button" data-o="block">Hateful or abusive</button>
-        </div>
-      </div>
-      <p id="msg" role="status"></p>
+      <div id="yours" hidden><h3>Your suggestions</h3><ul></ul></div>
       <h3>How topics are reviewed</h3>
-      <p class="small">An AI reviewer checks each suggestion for respectful language and a connection to AI literacy. Anything it can’t place goes to the instructor, who makes the call. Hateful or abusive content is never posted.</p>
+      <p class="small">The instructor reads every suggestion before it appears. It needs to be respectful and connected to AI literacy. Hateful or abusive content is never posted.</p>
+      <p class="small" id="account" hidden><a href="/review" id="admin" hidden>Review topics</a> <button type="button" id="out">Sign out</button></p>
     </section>
   </div>
 </Base>
 <style>
   .board { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px 64px; }
-  .sample { background: var(--soft); padding: 10px 14px; font-size: 15px; margin-bottom: 28px; max-width: none; }
+  #state { margin-top: 24px; }
   .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
   .rows { margin-top: 16px; }
   .rows :global(li) { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding-block: 18px; border-bottom: 1px solid var(--ink); }
@@ -52,55 +54,65 @@ const roles = ['Industry', 'Alumni', 'Parent', 'Student', 'Faculty'];
   form label { display: block; font-weight: 600; margin: 16px 0 6px; }
   input, textarea, select { font: inherit; font-size: 16px; color: inherit; background: var(--paper); border: 2px solid var(--ink); border-radius: 0; padding: 10px; min-height: 46px; }
   form input, form textarea, form select { width: 100%; display: block; } form .btn { margin-top: 20px; }
-  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .opts button { font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; min-height: 44px; padding: 8px 14px; background: var(--paper); border: 2px solid var(--ink); color: var(--ink); cursor: pointer; } .opts button:hover { background: var(--mark); color: var(--on-mark); }
-  #msg:not(:empty) { margin-top: 18px; padding: 14px; background: var(--mark); color: var(--on-mark); font-weight: 600; } #review p, .small { font-size: 15px; margin-top: 8px; }
+  .note:not(:empty) { margin-top: 18px; padding: 14px; background: var(--mark); color: var(--on-mark); font-weight: 600; } .small { font-size: 15px; margin-top: 8px; }
+  #yours ul { padding-left: 20px; font-size: 15px; overflow-wrap: anywhere; }
+  #out { font: inherit; background: none; border: 0; padding: 10px 0; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: inherit; } #admin { display: inline-block; padding: 10px 0; margin-right: 16px; } #admin[hidden] { display: none; }
   @media (max-width: 820px) { .board { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <script>
-  type Topic = { t: string; why: string; who: string; n: number; v: number; status: string };
-  const topics: Topic[] = [
-    { t: 'Checking AI-written work before it goes to a client', why: 'New hires need a review habit, not just a prompting habit.', who: 'Industry', n: 42, v: 0, status: 'Under review' },
-    { t: 'What happens to company data in AI tools', why: 'People paste in things they shouldn’t. Teach where the data goes.', who: 'Industry', n: 35, v: 0, status: 'Under review' },
-    { t: 'AI in hiring', why: 'Students will be screened by these systems. They should know how they work.', who: 'Alumni', n: 28, v: 0, status: 'New' },
-    { t: 'Using AI to study without falling behind', why: 'I want to know my student is still learning to think.', who: 'Parent', n: 19, v: 0, status: 'Already in Week 10' },
-    { t: 'The energy cost of AI', why: 'It rarely comes up when we talk about using these tools.', who: 'Student', n: 14, v: 0, status: 'New' },
-  ];
-  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const el = (tag: string, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
-  const role = $<HTMLSelectElement>('role');
+  import { $, api, el, submitForm } from '../scripts/api';
+  type Topic = { id: number; title: string; why: string; role: string; label: string; score: number; mine: number };
+  type Board = { topics: Topic[]; yours: { title: string; state: string }[]; signedIn: boolean; admin: boolean };
+  let board: Board = { topics: [], yours: [], signedIn: false, admin: false };
+  const role = $<HTMLSelectElement>('role'), state = $('state'), list = $('list');
+  const signin = $<HTMLFormElement>('signin'), form = $<HTMLFormElement>('form');
+
   function draw() {
-    const shown = topics.filter((x) => !role.value || x.who === role.value).sort((a, b) => b.n + b.v - a.n - a.v);
-    $('none').hidden = shown.length > 0;
-    $('list').replaceChildren(...shown.map((x) => {
+    const shown = board.topics.filter((x) => !role.value || x.role === role.value);
+    state.textContent = shown.length ? '' : role.value ? 'No topics from this group yet.' : 'No topics yet. Yours could be the first.';
+    state.hidden = shown.length > 0; list.hidden = !shown.length;
+    list.replaceChildren(...shown.map((x) => {
       const li = el('li'), votes = el('div', '', 'votes'), body = el('div');
       const btn = (d: number, sign: string, name: string) => {
         const b = el('button', sign) as HTMLButtonElement;
-        b.type = 'button'; b.ariaLabel = `${name}: ${x.t}`; b.setAttribute('aria-pressed', String(x.v === d));
-        b.onclick = () => { x.v = x.v === d ? 0 : d; draw(); ([...document.querySelectorAll('#list button')] as HTMLElement[]).find((e) => e.ariaLabel === b.ariaLabel)?.focus(); };
+        b.type = 'button'; b.id = `v${x.id}${d}`; b.ariaLabel = `${name}: ${x.title}`; b.setAttribute('aria-pressed', String(x.mine === d));
+        b.onclick = () => vote(x, d, b.id);
         return b;
       };
-      votes.append(btn(1, '▲', 'Upvote'), el('b', String(x.n + x.v)), btn(-1, '▼', 'Downvote'));
-      body.append(el('h3', x.t), el('p', x.why), el('p', `${x.who} · ${x.status}`, 'meta'));
+      votes.append(btn(1, '▲', 'Upvote'), el('b', String(x.score)), btn(-1, '▼', 'Downvote'));
+      body.append(el('h3', x.title), el('p', x.why), el('p', `${x.role} · ${x.label}`, 'meta'));
       li.append(votes, body);
       return li;
     }));
+    signin.hidden = board.signedIn; form.hidden = !board.signedIn; $('account').hidden = !board.signedIn; $('admin').hidden = !board.admin;
+    $('yours').hidden = !board.yours.length;
+    $('yours').querySelector('ul')!.replaceChildren(...board.yours.map((y) => el('li', `${y.title}: ${y.state === 'pending' ? 'waiting for review' : 'not posted'}`)));
+  }
+  async function vote(x: Topic, d: number, id: string) {
+    if (!board.signedIn) {
+      signin.querySelector('.note')!.textContent = 'Confirm your email first, then your vote will count.';
+      $('email').focus();
+      return;
+    }
+    const before = x.mine, next = before === d ? 0 : d;
+    const set = (v: number) => { x.score += v - x.mine; x.mine = v; draw(); document.getElementById(id)?.focus(); };
+    set(next);
+    list.inert = true;
+    try { await api('vote', { id: x.id, value: next }); }
+    catch (e) { set(before); state.hidden = false; state.textContent = (e as Error).message; }
+    finally { list.inert = false; document.getElementById(id)?.focus(); }
+  }
+  async function load() {
+    try { board = await api('board'); $('side').hidden = false; draw(); }
+    catch (e) { state.hidden = false; state.textContent = (e as Error & { closed?: boolean }).closed ? 'The topic board opens soon. Check back to suggest a topic and vote.' : 'We couldn’t load the topics. Please refresh the page to try again.'; role.disabled = true; }
   }
   role.onchange = draw;
-  const form = $<HTMLFormElement>('form'), msg = $('msg'), review = $('review');
-  form.onsubmit = (e) => { e.preventDefault(); msg.textContent = ''; review.hidden = false; review.focus(); };
-  const said: Record<string, string> = {
-    post: 'Your topic is live.',
-    table: 'Thanks. Your topic is being reviewed.',
-    dupe: 'Someone beat you to it. Add your vote to the existing topic.',
-    unclear: 'We’re not sure what you mean yet. Could you say a little more about what students would learn?',
-    block: 'This doesn’t meet our guidelines, so it won’t be posted.',
-  };
-  review.querySelectorAll<HTMLButtonElement>('[data-o]').forEach((b) => (b.onclick = () => {
-    const o = b.dataset.o!;
-    msg.textContent = said[o];
-    if (o === 'unclear') return;
-    if (o === 'post') { topics.push({ t: $<HTMLInputElement>('topic').value.trim(), why: $<HTMLTextAreaElement>('why').value.trim(), who: $<HTMLSelectElement>('who').value, n: 0, v: 0, status: 'New' }); role.value = ''; draw(); }
-    review.hidden = true; form.reset();
-  }));
-  draw();
+  submitForm(signin, async () => { await api('sign-in', { email: $<HTMLInputElement>('email').value }); return 'Check your email for a link. It expires in 30 minutes.'; });
+  submitForm(form, async () => {
+    await api('topics', { title: $<HTMLInputElement>('topic').value, why: $<HTMLTextAreaElement>('why').value, role: $<HTMLSelectElement>('who').value });
+    form.reset(); await load();
+    return 'Thanks. Your topic is waiting for review.';
+  });
+  $('out').onclick = async () => { await api('sign-out', {}).catch(() => {}); location.reload(); };
+  load();
 </script>

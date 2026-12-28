@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Confirm your email" description="Confirm your email for the AI in Action topic board." hidden>
+  <div class="wrap band stack">
+    <h1>Confirm your email</h1>
+    <p id="text">Select the button to finish. You’ll stay signed in on this browser for seven days.</p>
+    <button class="btn" id="go">Confirm my email</button>
+    <p id="again" hidden><a href="/shape-the-course">Go to the topic board</a></p>
+  </div>
+</Base>
+<script>
+  import { $, api } from '../scripts/api';
+  const token = location.hash.slice(1), go = $<HTMLButtonElement>('go');
+  history.replaceState(null, '', location.pathname);
+  const fail = (m: string) => { $('text').textContent = m; go.hidden = true; $('again').hidden = false; };
+  if (!token) fail('This page needs the link from your email. You can ask for one on the topic board.');
+  go.onclick = async () => {
+    go.disabled = true;
+    try { const { admin } = await api('confirm', { token }); location.replace(admin ? '/review' : '/shape-the-course'); }
+    catch (e) { const x = e as Error & { status?: number }; if (x.status === 400) fail(x.message); else { $('text').textContent = x.message; go.disabled = false; } }
+  };
+</script>

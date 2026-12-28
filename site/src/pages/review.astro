@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Review topics" description="Instructor review page." hidden>
+  <div class="wrap band">
+    <h1>Review topics</h1>
+    <p id="state" role="status">Loading…</p>
+    <div id="groups"></div>
+  </div>
+</Base>
+<style>
+  #state { margin-top: 20px; }
+  #groups :global(h2) { margin-top: 48px; font-size: 28px; } #groups :global(.rows) { margin-top: 16px; }
+  #groups :global(li) { padding-block: 18px; overflow-wrap: anywhere; } #groups :global(li p) { margin-top: 6px; }
+  #groups :global(.acts) { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+  #groups :global(select) { font: inherit; font-size: 16px; min-height: 48px; padding: 10px; border: 2px solid var(--ink); background: var(--paper); color: inherit; }
+</style>
+<script>
+  import { $, api, el } from '../scripts/api';
+  type Topic = { id: number; title: string; why: string; role: string; state: string; label: string; created_at: string; score: number };
+  const state = $('state');
+  async function change(body: object, done: string) {
+    $('groups').inert = true;
+    try { await api('review', body); await load(); state.textContent = done; } catch (e) { state.textContent = (e as Error).message; }
+    $('groups').inert = false;
+  }
+  function card(t: Topic, labels: string[]) {
+    const li = el('li'), acts = el('div', '', 'acts');
+    const act = (text: string, to: string, done: string, plain = false) => {
+      const b = el('button', text, plain ? 'btn plain' : 'btn') as HTMLButtonElement;
+      b.type = 'button'; b.ariaLabel = `${text}: ${t.title}`; b.onclick = () => change({ id: t.id, state: to }, done);
+      acts.append(b);
+    };
+    if (t.state !== 'posted') act('Post it', 'posted', `Posted “${t.title}”.`);
+    if (t.state === 'pending') act('Decline', 'declined', `Declined “${t.title}”.`, true);
+    if (t.state === 'posted') {
+      const s = el('select') as HTMLSelectElement;
+      s.ariaLabel = `Status: ${t.title}`; s.append(...labels.map((l) => new Option(l, l, false, l === t.label)));
+      s.onchange = () => change({ id: t.id, label: s.value }, `Updated “${t.title}”.`);
+      acts.append(s); act('Take down', 'declined', `Took down “${t.title}”.`, true);
+    }
+    li.append(el('h3', t.title), el('p', t.why), el('p', `${t.role} · ${new Date(t.created_at).toLocaleDateString()}${t.state === 'posted' ? ` · Score ${t.score}` : ''}`, 'mute'), acts);
+    return li;
+  }
+  async function load() {
+    const { topics, labels } = (await api('review')) as { topics: Topic[]; labels: string[] };
+    const groups: [string, string][] = [['pending', 'Waiting for you'], ['posted', 'On the board'], ['declined', 'Not posted']];
+    $('groups').replaceChildren(...groups.flatMap(([key, name]) => {
+      const some = topics.filter((t) => t.state === key), ol = el('ol', '', 'rows');
+      ol.append(...some.map((t) => card(t, labels)));
+      return [el('h2', `${name} (${some.length})`), ...(some.length ? [ol] : [])];
+    }));
+    state.textContent = 'Nothing is public until you post it.';
+  }
+  load().catch((e) => {
+    state.textContent = e.status === 401 || e.status === 403 ? 'Only the instructor can open this page. Confirm the instructor’s email on the topic board, then come back.' : e.message;
+    const a = el('a', 'Go to the topic board') as HTMLAnchorElement; a.href = '/shape-the-course'; $('groups').append(a);
+  });
+</script>

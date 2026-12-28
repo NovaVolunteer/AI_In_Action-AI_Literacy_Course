@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
 import '../styles/site.css';
-const { title, description } = Astro.props;
+const { title, description, hidden = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const nav = [['/teach', 'What we teach'], ['/responsible-ai', 'Responsible AI'], ['/shape-the-course', 'Shape the course']];
 ---
@@ -11,6 +11,7 @@ const nav = [['/teach', 'What we teach'], ['/responsible-ai', 'Responsible AI'],
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title === 'AI in Action' ? title : `${title} | AI in Action`}</title>
+    {hidden && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

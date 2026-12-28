@@ -1,5 +1,6 @@
 :root { color-scheme: light; --ink: #232d4b; --paper: #fff; --mark: #e57200; --on-mark: #141b30; --soft: #f1f2f5; --mute: #565656; }
 * { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 html { scroll-padding-top: 24px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 'Archivo Variable', Arial, sans-serif; overflow-x: clip; }
 h1, h2, h3 { font-stretch: 112%; font-weight: 800; line-height: 1.08; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
