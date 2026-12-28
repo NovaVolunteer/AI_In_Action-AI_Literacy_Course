@@ -25,7 +25,7 @@ npm run dev        # sign in as admin@example.com to use /review
 
 ### Going live
 
-1. In Neon, open the SQL editor and run `server/schema.sql`.
+1. In Neon, open the SQL editor and run `server/schema.sql`. This is already done for the `production` branch of the "AI Literacy Feed" project; repeat it only for a new database.
 2. In Netlify, add these environment variables, then redeploy. Never put their values in this repo.
 
 | Name | Value |
